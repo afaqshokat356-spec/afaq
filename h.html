@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recipe Finder</title>
+   <style>
+    * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #ff9966, #ff5e62);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 1000px;
+    text-align: center;
+    animation: fadeIn 1s ease;
+}
+
+.search-box {
+    margin-bottom: 20px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 60%;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+.search-box button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    background: #ff5e62;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.search-box button:hover {
+    background: #ff3b3f;
+}
+
+.recipes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.recipe-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transform: scale(0.9);
+    opacity: 0;
+    animation: cardPop 0.6s ease forwards;
+}
+
+.recipe-card img {
+    width: 100%;
+}
+
+.recipe-card h3 {
+    padding: 10px;
+}
+
+.recipe-card a {
+    display: block;
+    padding: 10px;
+    background: #ff5e62;
+    color: white;
+    text-decoration: none;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardPop {
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+   </style>
+</head>
+<body>
+
+    <div class="app">
+        <h1>🍽 Recipe Finder</h1>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search recipe...">
+            <button onclick="searchRecipe()">Search</button>
+        </div>
+
+        <div id="recipes" class="recipes"></div>
+    </div>
+
+    <script>
+        const recipesDiv = document.getElementById("recipes");
+
+function searchRecipe() {
+    const query = document.getElementById("searchInput").value;
+
+    if (query === "") {
+        recipesDiv.innerHTML = "<p>Please enter a recipe name 🍲</p>";
+        return;
+    }
+
+    fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`)
+        .then(response => response.json())
+        .then(data => {
+            recipesDiv.innerHTML = "";
+
+            if (!data.meals) {
+                recipesDiv.innerHTML = "<p>No recipes found 😢</p>";
+                return;
+            }
+
+            data.meals.forEach(meal => {
+                const card = document.createElement("div");
+                card.className = "recipe-card";
+
+                card.innerHTML = `
+                    <img src="${meal.strMealThumb}">
+                    <h3>${meal.strMeal}</h3>
+                    <a href="${meal.strYoutube}" target="_blank">Watch Recipe ▶</a>
+                `;
+
+                recipesDiv.appendChild(card);
+            });
+        })
+        .catch(error => {
+            recipesDiv.innerHTML = "<p>Something went wrong ⚠</p>";
+        });
+}
+
+    </script>
+</body>
+</html>

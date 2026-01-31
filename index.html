@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Password Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      width: 320px;
+      border-radius: 12px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 0.8s ease;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .password-box {
+      display: flex;
+      margin-bottom: 15px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      font-size: 14px;
+      border: 2px solid #ddd;
+      border-radius: 6px 0 0 6px;
+      outline: none;
+    }
+
+    button.copy {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 0 6px 6px 0;
+      transition: background 0.3s;
+    }
+
+    button.copy:hover {
+      background: #5a67d8;
+    }
+
+    .settings {
+      margin-bottom: 15px;
+    }
+
+    .settings label {
+      font-size: 14px;
+    }
+
+    .generate {
+      width: 100%;
+      padding: 12px;
+      background: #764ba2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .generate:hover {
+      background: #6b46c1;
+      transform: scale(1.05);
+    }
+
+    .generate:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .copied {
+      text-align: center;
+      font-size: 12px;
+      color: green;
+      margin-top: 8px;
+      opacity: 0;
+      animation: show 1.5s ease forwards;
+    }
+
+    @keyframes show {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>🔐 Password Generator</h2>
+
+    <div class="password-box">
+      <input type="text" id="password" readonly />
+      <button class="copy" onclick="copyPassword()">📋</button>
+    </div>
+
+    <div class="settings">
+      <label>
+        Length: <span id="lengthValue">16</span>
+      </label>
+      <input
+        type="range"
+        min="8"
+        max="32"
+        value="16"
+        id="length"
+        oninput="updateLength()"
+      />
+    </div>
+
+    <button class="generate" onclick="generatePassword()">
+      Generate Password
+    </button>
+
+    <div id="message"></div>
+  </div>
+
+  <script>
+    const passwordEl = document.getElementById("password");
+    const lengthEl = document.getElementById("length");
+    const lengthValue = document.getElementById("lengthValue");
+    const messageEl = document.getElementById("message");
+
+    const chars =
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+[]{}|;:,.<>?";
+
+    function updateLength() {
+      lengthValue.textContent = lengthEl.value;
+    }
+
+    function generatePassword() {
+      const length = lengthEl.value;
+      const randomValues = new Uint32Array(length);
+      crypto.getRandomValues(randomValues);
+
+      let password = "";
+      for (let i = 0; i < length; i++) {
+        password += chars[randomValues[i] % chars.length];
+      }
+
+      passwordEl.value = password;
+    }
+
+    function copyPassword() {
+      if (!passwordEl.value) return;
+
+      navigator.clipboard.writeText(passwordEl.value);
+
+      messageEl.innerHTML = '<div class="copied">✔ Copied to clipboard</div>';
+      setTimeout(() => (messageEl.innerHTML = ""), 1500);
+    }
+
+    generatePassword();
+  </script>
+
+</body>
+</html>
